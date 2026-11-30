@@ -1,6 +1,6 @@
 module github.com/meshery-extensions/digitalocean-academy
 
-go 1.26.4
+go 1.27.1
 
 // Uncomment line below when testing changes to the academy theme
 replace github.com/emphor/academy-theme v0.1.9 => ../academy-theme
