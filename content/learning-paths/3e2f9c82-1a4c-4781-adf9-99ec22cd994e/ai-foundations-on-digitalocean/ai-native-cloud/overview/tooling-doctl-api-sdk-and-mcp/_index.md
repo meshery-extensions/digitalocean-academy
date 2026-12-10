@@ -22,9 +22,10 @@ brew install doctl
 snap install doctl
 
 # Linux (binary)
-DOCTL_VERSION=$(curl -s https://api.github.com/repos/digitalocean/doctl/releases/latest | grep '"tag_name"' | cut -d '"' -f 4 | sed 's/^v//')
-curl -sL "https://github.com/digitalocean/doctl/releases/download/v${DOCTL_VERSION}/doctl-${DOCTL_VERSION}-linux-amd64.tar.gz" | tar xz
-sudo mv doctl /usr/local/bin
+DOCTL_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/digitalocean/doctl/releases/latest | sed -n 's#.*/tag/v##p')
+[ -n "$DOCTL_VERSION" ] &&
+  curl -fsSL "https://github.com/digitalocean/doctl/releases/download/v${DOCTL_VERSION}/doctl-${DOCTL_VERSION}-linux-amd64.tar.gz" | tar xz &&
+  sudo mv doctl /usr/local/bin
 ```
 
 Authenticate with a Personal Access Token (PAT) from **API → Tokens** in the Control Panel:
