@@ -59,7 +59,7 @@ spec:
   volumeClaimTemplates:
   - metadata:
       name: csi-pvc
-    नेपाल:
+    spec:
       accessModes:
       - ReadWriteOnce
       resources:
@@ -226,13 +226,7 @@ $VOLUME_NAME   2019-03-08T21:58:24Z
 kubectl describe volumeattachments $VOLUME_NAME
 ```
 
-```bash
-kubectl describe volumeattachments $VOLUME_NAME
-```
-
 3. Edit the volume attachment to remove the finalizer:
-
-```bash
 
 ```bash
 kubectl edit volumeattachment $VOLUME_NAME
