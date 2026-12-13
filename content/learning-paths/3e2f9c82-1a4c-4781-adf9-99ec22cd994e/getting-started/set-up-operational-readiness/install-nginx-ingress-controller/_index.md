@@ -281,7 +281,7 @@ At this point, the network traffic reaches the nginx-enabled cluster. But, to ex
 
 In this step, you expose the backend applications to the outside world by telling nginx what host each service maps to. You define a set of rules in nginx and each rule associates a host to a backend service.
 
-Create an ingress resource for NGNIX using the echo service and save it as `echo_host.yaml`:
+Create an ingress resource for NGINX using the echo service and save it as `echo_host.yaml`:
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -372,7 +372,7 @@ Next, test the backend applications. You can use curl or a web browser. For exam
 ```bash
 curl -Li http://echo.<your-domain-name>/
 ```
-The output looks similar to the following when NGNIX is configured successfully:
+The output looks similar to the following when NGINX is configured successfully:
 
 ```bash
 HTTP/1.1 200 OK
