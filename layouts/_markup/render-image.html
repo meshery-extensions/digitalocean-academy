@@ -15,13 +15,19 @@
 {{- $dest := .Destination -}}
 {{- $alt := .Text -}}
 {{- $title := .Title -}}
-{{- $u := urls.Parse $dest -}}
 {{- $isRootRel := and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
 {{- $src := cond $isRootRel ($dest | relURL) ($dest | safeURL) -}}
-{{- $ext := lower (path.Ext $u.Path) -}}
 {{- $img := "" -}}
+{{- /* A malformed destination (e.g. an unescaped %) must not fail
+       the build: on parse error, fall through to the plain <img>. */ -}}
+{{- $u := "" -}}
+{{- with try (urls.Parse $dest) -}}
+  {{- if not .Err -}}{{- $u = .Value -}}{{- end -}}
+{{- end -}}
+{{- $ext := "" -}}
+{{- with $u -}}{{- $ext = lower (path.Ext .Path) -}}{{- end -}}
 
-{{- if and (in (slice ".png" ".jpg" ".jpeg") $ext) (not $u.Scheme) (not (hasPrefix $dest "//")) hugo.IsExtended -}}
+{{- if and $u (in (slice ".png" ".jpg" ".jpeg") $ext) (not $u.Scheme) (not (hasPrefix $dest "//")) hugo.IsExtended -}}
   {{- $sitePath := strings.TrimPrefix "/" (path.Clean (printf "/%s" $u.Path)) -}}
   {{- $rel := $sitePath -}}
   {{- if not $isRootRel -}}
@@ -45,11 +51,11 @@
   <picture>
     <source srcset="{{ $webp.RelPermalink }}" type="image/webp" width="{{ .Width }}" height="{{ .Height }}">
     <img src="{{ $src }}" onclick="openModal(this)" alt="{{ $alt }}"
-    width="{{ .Width }}" height="{{ .Height }}"{{ with $title }} title="{{ . }}"{{ end }}
-    class="md-image-responsive" />
+    width="{{ .Width }}" height="{{ .Height }}"
+    class="md-image-responsive{{ with $title }} {{ . }}{{ end }}" />
   </picture>
 {{- else }}
-  <img src="{{ $src }}" onclick="openModal(this)" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }}
-  class="md-image-responsive" />
+  <img src="{{ $src }}" onclick="openModal(this)" alt="{{ $alt }}"
+  class="md-image-responsive{{ with $title }} {{ . }}{{ end }}" />
 {{- end }}
 </div>
