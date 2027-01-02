@@ -1,0 +1,55 @@
+{{- /*
+  Markdown image render hook with build-time WebP conversion.
+
+  PNG/JPEG images that resolve to a Hugo resource (page resources, the
+  contentimg mount of content/ added in hugo.yaml, or assets/) are
+  encoded to WebP (q85) and served through <picture>, with the
+  original image kept as the fallback <img>. Remote URLs, SVG/GIF
+  and unresolved paths keep the theme's plain <img> output.
+
+  This shadows academy-theme's hook until the upstream WebP pipeline
+  (layer5io/academy-theme#250, PR layer5io/academy-theme#252) is
+  merged and released; remove this file when bumping to that theme
+  version. Pattern follows meshery-extensions/kanvas-site.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- $alt := .Text -}}
+{{- $title := .Title -}}
+{{- $u := urls.Parse $dest -}}
+{{- $isRootRel := and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
+{{- $src := cond $isRootRel ($dest | relURL) ($dest | safeURL) -}}
+{{- $ext := lower (path.Ext $u.Path) -}}
+{{- $img := "" -}}
+
+{{- if and (in (slice ".png" ".jpg" ".jpeg") $ext) (not $u.Scheme) (not (hasPrefix $dest "//")) hugo.IsExtended -}}
+  {{- $sitePath := strings.TrimPrefix "/" (path.Clean (printf "/%s" $u.Path)) -}}
+  {{- $rel := $sitePath -}}
+  {{- if not $isRootRel -}}
+    {{- with .Page.File -}}
+      {{- $dir := strings.TrimSuffix "/" (replace .Dir "\\" "/") -}}
+      {{- $rel = strings.TrimPrefix "/" (path.Clean (printf "/%s/%s" $dir $u.Path)) -}}
+    {{- end -}}
+    {{- $img = .Page.Resources.Get (path.Clean $u.Path) -}}
+  {{- end -}}
+  {{- if not $img -}}
+    {{- $img = or (resources.Get (path.Join "contentimg" $rel)) (resources.Get $rel) -}}
+  {{- end -}}
+  {{- with $img -}}
+    {{- $src = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="md__image">
+{{- with $img }}
+  {{- $webp := .Process "webp q85" }}
+  <picture>
+    <source srcset="{{ $webp.RelPermalink }}" type="image/webp" width="{{ .Width }}" height="{{ .Height }}">
+    <img src="{{ $src }}" onclick="openModal(this)" alt="{{ $alt }}"
+    width="{{ .Width }}" height="{{ .Height }}"{{ with $title }} title="{{ . }}"{{ end }}
+    class="md-image-responsive" />
+  </picture>
+{{- else }}
+  <img src="{{ $src }}" onclick="openModal(this)" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }}
+  class="md-image-responsive" />
+{{- end }}
+</div>

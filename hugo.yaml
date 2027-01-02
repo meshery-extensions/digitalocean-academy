@@ -21,9 +21,22 @@ module:
     # used to source the base theme for academy.
     - path: github.com/layer5io/academy-theme
       disable: false
+  # Mount content into assets so Hugo's image pipeline can resolve
+  # Markdown PNG/JPEG images (as contentimg/...) and encode WebP
+  # derivatives at build time. See layouts/_markup/render-image.html.
+  # Standard mounts stay explicit: any module.mounts overrides
+  # Hugo's default mounts.
+  mounts:
+    - source: content
+      target: content
+    - source: assets
+      target: assets
+    - source: layouts
+      target: layouts
+    - source: content
+      target: assets/contentimg
 
 security:
   node:
     permissions:
       disable: true
-
