@@ -26,6 +26,14 @@
 {{- end -}}
 {{- $ext := "" -}}
 {{- with $u -}}{{- $ext = lower (path.Ext .Path) -}}{{- end -}}
+{{- /* Preserve any query string / fragment (e.g. cache-busting
+       ?v=2) when the destination is replaced with the resolved
+       resource URL below; unresolved paths keep $dest as-is. */ -}}
+{{- $suffix := "" -}}
+{{- with $u -}}
+  {{- with .RawQuery }}{{ $suffix = printf "%s?%s" $suffix . }}{{ end -}}
+  {{- with .Fragment }}{{ $suffix = printf "%s#%s" $suffix . }}{{ end -}}
+{{- end -}}
 
 {{- if and $u (in (slice ".png" ".jpg" ".jpeg") $ext) (not $u.Scheme) (not (hasPrefix $dest "//")) hugo.IsExtended -}}
   {{- $sitePath := strings.TrimPrefix "/" (path.Clean (printf "/%s" $u.Path)) -}}
@@ -41,7 +49,7 @@
     {{- $img = or (resources.Get (path.Join "contentimg" $rel)) (resources.Get $rel) -}}
   {{- end -}}
   {{- with $img -}}
-    {{- $src = .RelPermalink -}}
+    {{- $src = printf "%s%s" .RelPermalink $suffix -}}
   {{- end -}}
 {{- end -}}
 
@@ -49,7 +57,7 @@
 {{- with $img }}
   {{- $webp := .Process "webp q85" }}
   <picture>
-    <source srcset="{{ $webp.RelPermalink }}" type="image/webp" width="{{ .Width }}" height="{{ .Height }}">
+    <source srcset="{{ $webp.RelPermalink }}{{ $suffix }}" type="image/webp" width="{{ .Width }}" height="{{ .Height }}">
     <img src="{{ $src }}" onclick="openModal(this)" alt="{{ $alt }}"
     width="{{ .Width }}" height="{{ .Height }}"
     class="md-image-responsive{{ with $title }} {{ . }}{{ end }}" />
